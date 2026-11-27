@@ -11,18 +11,23 @@
             ['Presensi', 'admin.presensi', 'focus', 'admin.presensi'],
             ['Pengajuan Lembur', 'admin.lembur.index', 'clock', 'admin.lembur.*'],
             ['Pengajuan Izin dan Cuti', 'admin.izin.index', 'calendar', 'admin.izin.*'],
+            ['Dinas Luar', 'admin.dinas.index', 'plane', 'admin.dinas.*'],
+            ['QR Dinas Luar', 'admin.qr.index', 'qr-code', 'admin.qr.*'],
             ['Data Karyawan', 'admin.karyawan.index', 'users', 'admin.karyawan.*'],
             ['Rekapitulasi dan Laporan', 'admin.rekap', 'chart-no-axes-column', 'admin.rekap*'],
             ['Notifikasi', 'notifikasi.index', 'bell', 'notifikasi.*'],
             ['Pengaturan', 'admin.pengaturan', 'settings', 'admin.pengaturan'],
+            ['Hak Akses', 'admin.hak-akses', 'shield-check', 'admin.hak-akses'],
         ]
         : [
             ['Dashboard', 'admin.dashboard', 'house', 'admin.dashboard'],
             ['Persetujuan Lembur', 'admin.lembur.index', 'clock', 'admin.lembur.*'],
             ['Persetujuan Izin dan Cuti', 'admin.izin.index', 'calendar', 'admin.izin.*'],
+            ['Pengajuan Dinas Luar', 'admin.dinas.index', 'plane', 'admin.dinas.*'],
             ['QR Dinas Luar', 'admin.qr.index', 'qr-code', 'admin.qr.*'],
             ['Tim Saya', 'admin.tim', 'users', 'admin.tim'],
             ['Notifikasi', 'notifikasi.index', 'bell', 'notifikasi.*'],
+            ['Hak Akses', 'admin.hak-akses', 'shield-check', 'admin.hak-akses'],
         ];
     $belumDibaca = app(\App\Services\NotifikasiService::class)->jumlahBelumDibaca($pengguna);
     $dadakan = $pengguna->isHr()

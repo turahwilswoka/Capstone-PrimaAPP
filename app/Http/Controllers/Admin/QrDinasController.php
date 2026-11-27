@@ -2,52 +2,59 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StatusPengajuan;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SimpanQrRequest;
+use App\Http\Requests\TerbitkanQrRequest;
+use App\Models\Karyawan;
+use App\Models\PengajuanDinas;
 use App\Models\QrDinas;
-use App\Services\NotifikasiService;
 use App\Services\QrDinasService;
-use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class QrDinasController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, QrDinasService $layanan): View
     {
-        $pic = $request->user();
+        $pengguna = $request->user();
+        $terpilih = $this->terpilih($request);
 
         return view('admin.qr.index', [
-            'bawahan' => $pic->bawahan()->aktif()->orderBy('nama')->get(),
-            'daftar' => QrDinas::query()->where('id_pembuat', $pic->getKey())->with('karyawan')
+            'siapDiterbitkan' => $this->dinasSiapQr($pengguna),
+            'daftar' => QrDinas::query()->with('karyawan', 'pembuat')
+                ->when(! $pengguna->isHr(), fn ($q) => $q->where('id_pembuat', $pengguna->getKey()))
                 ->when($request->query('q'), fn ($q, $kata) => $q->where(fn ($w) => $w
                     ->where('tujuan', 'like', "%{$kata}%")
+                    ->orWhere('kode', 'like', "%{$kata}%")
                     ->orWhereHas('karyawan', fn ($k) => $k->where('nama', 'like', "%{$kata}%"))))
                 ->orderByDesc('kode')->paginate(15)->withQueryString(),
-            'baru' => $this->qrBaru($request),
+            'terpilih' => $terpilih,
+            // QR yang sudah dicabut atau kedaluwarsa tidak lagi ditampilkan sebagai gambar yang bisa dipakai.
+            'svg' => $terpilih?->statusTurunan()->dapatDicabut() ? $layanan->svgUntuk($terpilih) : null,
         ]);
     }
 
-    public function store(SimpanQrRequest $request, QrDinasService $layanan): RedirectResponse
+    public function store(TerbitkanQrRequest $request, QrDinasService $layanan): RedirectResponse
     {
-        $hasil = $layanan->buat($request->user(), $request->validated());
+        $hasil = $layanan->terbitkan($request->user(), $request->dinas());
+        $dinas = $request->dinas();
 
-        // Flash satu kali: token tidak disimpan, sehingga QR hanya dapat ditampilkan tepat setelah dibuat.
-        return redirect()->route('admin.qr.index')
-            ->with('qr_baru', ['id' => $hasil['qr']->getKey(), 'svg' => $layanan->svg($hasil['token'])])
-            ->with('toast', 'QR dinas berhasil dibuat.');
+        $tujuan = $request->input('asal') === 'dinas'
+            ? redirect()->route('admin.dinas.show', $dinas)
+            : redirect()->route('admin.qr.index', ['qr' => $hasil['qr']->getKey()]);
+
+        return $tujuan->with('toast', 'QR dinas berhasil diterbitkan dan karyawan sudah diberi tahu.');
     }
 
-    public function kirim(QrDinas $qr, NotifikasiService $notifikasi): JsonResponse
+    public function kirim(QrDinas $qr, QrDinasService $layanan): JsonResponse
     {
         $this->authorize('kelola', $qr);
+        abort_unless($qr->statusTurunan()->dapatDicabut(), 403);
         $qr->load('karyawan');
-
-        $notifikasi->kirim($qr->karyawan, 'qr_dinas', 'QR dinas luar untuk Anda',
-            'Tujuan '.$qr->tujuanLengkap().', periode '.Format::rentang($qr->berlaku_mulai, $qr->berlaku_sampai).'. Minta QR ke atasan Anda.',
-            route('m.presensi.index', [], false), $qr->getKey());
+        $layanan->beritahuKaryawan($qr, $qr->karyawan);
 
         return response()->json(['pesan' => 'Pemberitahuan terkirim ke '.$qr->karyawan->nama.'.']);
     }
@@ -61,11 +68,28 @@ class QrDinasController extends Controller
         return back()->with('toast', "QR {$qr->kode} dicabut.");
     }
 
-    private function qrBaru(Request $request): ?array
+    private function terpilih(Request $request): ?QrDinas
     {
-        $flash = $request->session()->get('qr_baru');
-        $qr = $flash ? QrDinas::with('karyawan', 'pembuat')->find($flash['id']) : null;
+        $id = $request->query('qr');
+        if (! $id) {
+            return null;
+        }
 
-        return $qr ? ['qr' => $qr, 'svg' => $flash['svg']] : null;
+        $qr = QrDinas::query()->with('karyawan', 'pembuat', 'dinas')->findOrFail($id);
+        abort_unless(Gate::allows('kelola', $qr), 403);
+
+        return $qr;
+    }
+
+    /** Dinas luar disetujui yang belum punya QR aktif, untuk karyawan yang boleh diurus pengguna ini. */
+    private function dinasSiapQr(Karyawan $pengguna)
+    {
+        return PengajuanDinas::query()->with('karyawan')
+            ->where('status', StatusPengajuan::Disetujui)
+            ->whereDate('tgl_selesai', '>=', today()->toDateString())
+            ->whereDoesntHave('qr', fn ($q) => $q->where('status', 'aktif'))
+            ->whereHas('karyawan', fn ($k) => $k->where('aktif', true)
+                ->when($pengguna->isHr(), fn ($q) => $q->where('peran', 'pic'), fn ($q) => $q->where('id_atasan', $pengguna->getKey())))
+            ->orderBy('tgl_mulai')->orderBy('no_pengajuan')->get();
     }
 }

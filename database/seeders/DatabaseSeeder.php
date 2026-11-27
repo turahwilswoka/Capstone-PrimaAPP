@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             KaryawanSeeder::class,
             LokasiSeeder::class,
             PresensiSeeder::class,
-            QrDinasSeeder::class,
+            DinasLuarSeeder::class,
             LemburSeeder::class,
             IzinSeeder::class,
             NotifikasiSeeder::class,

@@ -9,6 +9,7 @@ use App\Services\Geofence;
 use App\Services\SecureFile;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 class PresensiSeeder extends Seeder
 {
@@ -26,7 +27,10 @@ class PresensiSeeder extends Seeder
         $lokasi = LokasiKerja::query()->orderBy('id_lokasi')->first();
         $semua = Karyawan::query()->orderBy('id_karyawan')->get();
 
-        foreach ($this->limaHariKerja() as $i => $tanggal) {
+        $limaHari = $this->limaHariKerja();
+        $this->bulanLalu($semua, $lokasi, $foto, $limaHari[0]);
+
+        foreach ($limaHari as $i => $tanggal) {
             $hariIni = $tanggal->isToday();
             $hadir = $semua
                 ->reject(fn (Karyawan $k) => $hariIni && in_array($k->nama, self::TIDAK_HADIR_HARI_INI, true))
@@ -45,6 +49,41 @@ class PresensiSeeder extends Seeder
                 }
             }
         }
+    }
+
+    /**
+     * Presensi 5 bulan sebelum lima hari kerja terakhir, agar grafik per bulan di dashboard terisi.
+     * Diisi sekaligus (insert massal) karena jumlahnya ribuan baris.
+     */
+    private function bulanLalu(Collection $semua, LokasiKerja $lokasi, string $foto, Carbon $sampai): void
+    {
+        $baris = [];
+
+        for ($hari = today()->subMonthsNoOverflow(5)->startOfMonth(); $hari->lt($sampai); $hari->addDay()) {
+            if ($hari->isWeekend()) {
+                continue;
+            }
+
+            foreach ($semua->sortBy(fn () => mt_rand())->take(mt_rand(12, 16))->values() as $urut => $k) {
+                $terlambat = $urut < mt_rand(0, 3);
+                $masuk = $hari->copy()->setTime(8, 0)->addMinutes($terlambat ? mt_rand(1, 20) : -mt_rand(0, 25));
+                $baris[] = $this->barisPresensi($k, $hari, 'masuk', $masuk, $lokasi, $foto, $terlambat);
+                $baris[] = $this->barisPresensi($k, $hari, 'pulang', $hari->copy()->setTime(17, mt_rand(0, 25)), $lokasi, $foto, false);
+            }
+        }
+
+        foreach (array_chunk($baris, 500) as $potong) {
+            Presensi::query()->insert($potong);
+        }
+    }
+
+    private function barisPresensi(Karyawan $k, Carbon $tanggal, string $jenis, Carbon $waktu, LokasiKerja $lokasi, string $foto, bool $terlambat): array
+    {
+        return [
+            'id_karyawan' => $k->getKey(), 'id_lokasi' => $lokasi->getKey(), 'tanggal' => $tanggal->toDateString(), 'waktu' => $waktu->format('Y-m-d H:i:s'),
+            'jenis' => $jenis, 'metode' => 'gps', 'latitude' => $lokasi->latitude, 'longitude' => $lokasi->longitude, 'jarak_m' => 0,
+            'path_foto' => $foto, 'hasil_wajah' => 'berhasil', 'terlambat' => $terlambat ? 1 : 0,
+        ];
     }
 
     private function catat(Karyawan $k, Carbon $tanggal, string $jenis, Carbon $waktu, LokasiKerja $lokasi, string $foto, bool $terlambat, Geofence $geofence): void

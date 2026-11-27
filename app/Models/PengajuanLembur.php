@@ -5,12 +5,13 @@ namespace App\Models;
 use App\Enums\JenisHari;
 use App\Enums\StatusPengajuan;
 use App\Models\Concerns\PunyaAlurPersetujuan;
+use App\Models\Contracts\Pengajuan;
 use App\Support\Format;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class PengajuanLembur extends Model
+class PengajuanLembur extends Model implements Pengajuan
 {
     use PunyaAlurPersetujuan;
 
@@ -49,6 +50,16 @@ class PengajuanLembur extends Model
     public function labelJenis(): string
     {
         return 'lembur';
+    }
+
+    public function tautanAdmin(): string
+    {
+        return route('admin.lembur.show', $this, false);
+    }
+
+    public function tautanPemilik(): string
+    {
+        return route('m.lembur.show', $this, false);
     }
 
     public function rentangTanggal(): string

@@ -152,7 +152,7 @@ class AksesTest extends TestCase
         }
 
         $this->actingAs($this->hr);
-        foreach (['admin.qr.index', 'admin.tim', 'm.lembur.create', 'm.izin.create'] as $rute) {
+        foreach (['admin.tim', 'm.lembur.create', 'm.izin.create'] as $rute) {
             $this->get(route($rute))->assertForbidden();
         }
     }

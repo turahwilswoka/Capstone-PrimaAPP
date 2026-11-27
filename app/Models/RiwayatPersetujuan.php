@@ -15,7 +15,7 @@ class RiwayatPersetujuan extends Model
 
     protected $primaryKey = 'id_riwayat';
 
-    protected $fillable = ['id_lembur', 'id_izin', 'id_pelaku', 'tahap', 'keputusan', 'catatan', 'created_at'];
+    protected $fillable = ['id_lembur', 'id_izin', 'id_dinas', 'id_pelaku', 'tahap', 'keputusan', 'catatan', 'created_at'];
 
     protected function casts(): array
     {
@@ -43,5 +43,10 @@ class RiwayatPersetujuan extends Model
     public function izin(): BelongsTo
     {
         return $this->belongsTo(PengajuanIzin::class, 'id_izin');
+    }
+
+    public function dinas(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanDinas::class, 'id_dinas');
     }
 }

@@ -14,7 +14,7 @@ Laravel 12 (PHP 8.2), MySQL XAMPP (`prima_presence`), Blade + Tailwind v4 + Alpi
 
 ## Struktur
 - `app/Enums`: status, label, ikon, warna (tanpa pemetaan ganda)
-- `app/Services`: logika bisnis; `AlurPersetujuan` satu mesin status untuk lembur dan izin
+- `app/Services`: logika bisnis; `AlurPersetujuan` satu mesin status untuk lembur, izin, dan dinas luar (kontrak `Models\Contracts\Pengajuan`)
 - `app/Http/{Controllers,Requests,Middleware}`, `app/Policies`, `app/Models`
 - `resources/views/components`: `ui.*`, `layout.*`, `spl.letter`
 - `resources/views/{mobile,admin,spl,auth}`, `resources/js`, `realtime/`
@@ -27,5 +27,7 @@ Laravel 12 (PHP 8.2), MySQL XAMPP (`prima_presence`), Blade + Tailwind v4 + Alpi
 - Hindari N+1: `preventLazyLoading` aktif di luar produksi.
 - `riwayat_persetujuan` hanya bertambah. Berkas lewat `SecureFile` dan rute terotorisasi.
 - Kegagalan layanan Node tidak boleh menggagalkan request.
+- Dinas luar: PIC mengajukan, HR memutus, QR hanya dari dinas disetujui. Akun HR tunggal; hanya HR mengelola akun.
+- `app/Support/HakAkses.php` adalah sumber halaman Hak Akses dan diuji terhadap rute; ubah keduanya bersamaan.
 - Token warna hanya dari `resources/css/app.css`. Emas hanya aksen, bukan teks. Tanpa gradien atau animasi dekoratif.
 - Jangan menambah saldo cuti, rumus upah, deteksi Fake GPS, biometrik nyata, atau aplikasi native.

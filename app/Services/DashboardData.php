@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\StatusPengajuan as Status;
 use App\Models\Karyawan;
+use App\Models\PengajuanDinas;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
 use App\Models\Presensi;
@@ -37,8 +38,18 @@ class DashboardData
             'lemburTerbaru' => $lemburDasar->clone()->telahDikirim()->with('karyawan', 'jadwal')->latest('diajukan_pada')->orderByDesc('no_pengajuan')->limit(5)->get(),
             'tertua' => $lemburDasar->clone()->where('status', $tahapSaya)->oldest('diajukan_pada')->first(),
             'tahapSaya' => $tahapSaya,
+            'dinasPerhatian' => $this->dinasPerhatian($pengguna),
             'aktivitas' => $this->aktivitas($tim),
         ];
+    }
+
+    /** HR: dinas luar yang menunggu keputusannya. PIC: dinas luar yang ia ajukan dan dikembalikan untuk direvisi. */
+    private function dinasPerhatian(Karyawan $pengguna): int
+    {
+        return PengajuanDinas::query()->terlihatOleh($pengguna)
+            ->where('status', $pengguna->isHr() ? Status::MenungguHr : Status::Dikembalikan)
+            ->when(! $pengguna->isHr(), fn ($q) => $q->where('id_pengaju', $pengguna->getKey()))
+            ->count();
     }
 
     private function masuk(Collection $tim, Carbon $tanggal): Collection
@@ -86,10 +97,11 @@ class DashboardData
     private function aktivitas(Collection $tim): Collection
     {
         return RiwayatPersetujuan::query()
-            ->with('pelaku', 'lembur', 'izin')
+            ->with('pelaku', 'lembur', 'izin', 'dinas')
             ->whereIn('keputusan', ['diajukan', 'dikirim_ulang', 'disetujui', 'ditolak', 'dikembalikan'])
             ->where(fn ($q) => $q->whereHas('lembur', fn ($l) => $l->whereIn('id_karyawan', $tim))
-                ->orWhereHas('izin', fn ($i) => $i->whereIn('id_karyawan', $tim)))
+                ->orWhereHas('izin', fn ($i) => $i->whereIn('id_karyawan', $tim))
+                ->orWhereHas('dinas', fn ($d) => $d->whereIn('id_karyawan', $tim)))
             ->latest('created_at')->orderByDesc('id_riwayat')->limit(4)->get();
     }
 

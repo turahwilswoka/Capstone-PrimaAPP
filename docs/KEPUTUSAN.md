@@ -39,3 +39,29 @@ Satu baris per keputusan. Pedoman: opsi paling sederhana yang konsisten dengan a
 - Atasan yang nonaktif atau bukan PIC lagi dianggap tidak ada: pengajuan langsung ke HR agar tidak tersangkut.
 - QR dinas tidak boleh berakhir sebelum hari ini.
 - Lewat tunnel https, klien tidak menghubungi layanan Node di alamat http karena diblokir browser; lonceng memakai polling.
+
+## Perbaikan sesuai catatan bimbingan (26 November 2026)
+
+- Dinas luar memakai mesin status yang sama dengan lembur dan izin lewat kontrak `Pengajuan`; pengajuannya tidak melewati PIC karena pengajunya sudah atasan langsung.
+- Dinas luar untuk PIC diajukan HR dan langsung disetujui, karena atasan PIC adalah HR dan PIC tidak boleh mengurus dinasnya sendiri (BR-05 berlaku juga untuk PIC).
+- Tanggal berangkat tidak boleh sebelum hari ini: perusahaan harus tahu lebih dulu. Dinas yang sudah disetujui tetap tidak dapat diberi QR bila periodenya sudah berakhir.
+- Dua dinas luar dengan periode bertumpang tindih untuk karyawan yang sama ditolak selama salah satunya masih berjalan (draf, menunggu HR, disetujui, atau dikembalikan).
+- Token QR kini disimpan terenkripsi (kolom `token_terenkripsi`) agar karyawan dapat mengunduh ulang; pencarian tetap lewat `token_hash`. Ini menggantikan keputusan semula bahwa QR hanya tampil sekali. QR lama tanpa token tetap berlaku, tetapi tidak dapat diunduh.
+- QR hanya dapat diterbitkan sekali per dinas selama masih aktif; menerbitkan ulang butuh pencabutan QR lama. Pencabutan memberi tahu karyawan.
+- Karyawan mengunduh QR sebagai PNG (dibuat di browser, dengan tepi putih agar terbaca saat diunggah), lalu mengunggahnya; kamera tetap tersedia sebagai cadangan. Unggah tidak butuh izin kamera, sehingga berfungsi di pratinjau iframe.
+- Akun HR tunggal ditegakkan di formulir dan validasi aplikasi (tidak ada jalur membuat HR kedua), bukan di basis data, agar notifikasi tetap menjangkau semua akun HR bila kelak ada lebih dari satu.
+- PIC dengan anggota tim aktif tidak dapat dinonaktifkan atau diturunkan menjadi karyawan sebelum timnya dipindahkan, agar tidak ada karyawan tanpa atasan.
+- Saat membuat atau mengubah akun PIC, HR dapat memindahkan karyawan ke PIC itu. Ini cara PIC pengganti dibuat saat PIC lama sedang dinas luar, karena PIC baru tanpa tim tidak dapat menerbitkan QR untuk siapa pun.
+- HR dapat melihat dan mencabut semua QR; PIC hanya QR yang ia terbitkan. HR tidak dapat menerbitkan QR untuk karyawan biasa.
+- Visualisasi presensi bulanan menghitung presensi masuk pada hari kerja Senin sampai Jumat tanpa kalender libur, terhadap jumlah karyawan aktif saat ini; bulan lampau dengan tim yang berbeda hanya perkiraan.
+- Halaman Hak Akses dibaca oleh PIC dan HR, dan matriksnya diuji terhadap rute sebenarnya agar tidak menyimpang.
+
+## Ekspor rekapitulasi menjadi Excel (27 November 2026)
+
+- Ekspor rekapitulasi bulanan berubah dari CSV menjadi `.xlsx` bergaya dengan grafik, karena CSV tidak dapat memuat format maupun grafik. Ekspor CSV lembur dan izin tidak diubah karena tidak diminta.
+- Memakai PhpSpreadsheet karena hanya pustaka ini yang menulis grafik Excel asli dari PHP; grafik tetap dapat diedit di Excel.
+- Total, persentase, dan rekap per departemen ditulis sebagai rumus Excel; peringkat 10 teratas dan kalimat analisis berupa nilai tetap pada saat berkas dibuat.
+- % Kehadiran = hari hadir ÷ hari kerja Senin–Jumat (tanpa kalender libur) sampai hari ini untuk bulan berjalan; bulan depan tidak dihitung. Sama dengan asumsi dashboard bulanan.
+- Grafik yang datanya kosong diganti keterangan singkat agar tidak ada grafik hampa.
+- Semua teks ditulis sebagai string, sehingga nama berawalan `=` tidak pernah dibaca sebagai rumus (pengganti perlindungan CSV).
+- Parameter `bulan` ekspor kini ditolak bila bukan 01–12 dan kembali ke bulan berjalan.

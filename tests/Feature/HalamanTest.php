@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Karyawan;
 use App\Models\LokasiKerja;
+use App\Models\PengajuanDinas;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
 use App\Models\Pengaturan;
@@ -59,6 +60,19 @@ class HalamanTest extends TestCase
         $this->assertSame('Terjadwal', $status['DL-2610-0005']);
         $this->assertSame('Kedaluwarsa', $status['DL-2610-0003']);
         $this->assertSame('Dicabut', $status['DL-2609-0012']);
+        $this->assertSame('Terjadwal', $status['DL-2610-0006']);
+
+        // Setiap QR berasal dari dinas yang disetujui HR, dan tokennya dapat diunduh karyawan.
+        $this->assertSame(0, QrDinas::query()->whereNull('id_dinas')->count());
+        $this->assertSame(0, QrDinas::query()->whereHas('dinas', fn ($d) => $d->where('status', '!=', 'disetujui'))->count());
+        $this->assertTrue(QrDinas::query()->where('kode', 'DL-2610-0007')->firstOrFail()->dapatDiunduh());
+        $this->assertSame(1, QrDinas::query()->where('kode', 'DL-2610-0006')->where('id_pembuat', $this->akun('Sari Wulandari')->getKey())->count(), 'Dinas PIC diterbitkan HR.');
+
+        $statusDinas = PengajuanDinas::query()->pluck('status', 'no_pengajuan')->map(fn ($s) => $s->value);
+        $this->assertSame('menunggu_hr', $statusDinas['DNS-2610-0008']);
+        $this->assertSame('dikembalikan', $statusDinas['DNS-2610-0010']);
+        $this->assertSame('ditolak', $statusDinas['DNS-2610-0011']);
+        $this->assertGreaterThan(1000, Presensi::query()->where('jenis', 'masuk')->whereDate('tanggal', '<', today()->subMonths(2))->count(), 'Presensi bulan-bulan lalu terisi untuk grafik.');
     }
 
     public function test_seed_tidak_menimpa_bila_dijalankan_ulang(): void
@@ -86,6 +100,7 @@ class HalamanTest extends TestCase
         $lembur = PengajuanLembur::query()->where('no_pengajuan', 'LMB-2610-0018')->first();
         $dadakan = PengajuanLembur::query()->where('no_pengajuan', 'LMB-2610-0021')->first();
         $izin = PengajuanIzin::query()->where('no_pengajuan', 'SKT-2610-0006')->first();
+        $dinas = fn (string $no) => PengajuanDinas::query()->where('no_pengajuan', $no)->firstOrFail();
 
         foreach ([
             route('admin.dashboard'), route('admin.dashboard', ['periode' => 'kemarin']),
@@ -96,6 +111,11 @@ class HalamanTest extends TestCase
             route('admin.karyawan.index'), route('admin.karyawan.create'), route('admin.karyawan.edit', $this->akun('Andi Pratama')),
             route('admin.rekap'), route('admin.pengaturan'), route('notifikasi.index'),
             route('spl.show', $lembur), route('m.presensi.index'), route('m.riwayat'), route('m.profil'), route('m.beranda'),
+            route('admin.dashboard', ['bulan' => '2026-09']), route('admin.hak-akses'), route('m.qr-dinas'),
+            route('admin.dinas.index'), route('admin.dinas.index', ['status' => 'menunggu_hr']), route('admin.dinas.create'),
+            route('admin.dinas.show', $dinas('DNS-2610-0008')), route('admin.dinas.show', $dinas('DNS-2610-0007')), route('admin.dinas.show', $dinas('DNS-2610-0012')),
+            route('admin.qr.index'), route('admin.qr.index', ['qr' => QrDinas::query()->where('kode', 'DL-2610-0007')->value('id_qr')]),
+            route('admin.karyawan.edit', $this->akun('Budi Santoso')), route('admin.karyawan.edit', $this->akun('Sari Wulandari')),
         ] as $url) {
             $this->get($url)->assertOk();
         }
@@ -110,7 +130,12 @@ class HalamanTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk()->assertSee('MENU PIC')->assertSee('Perlu tindakan PIC');
 
         foreach ([route('admin.lembur.index'), route('admin.lembur.show', $lembur), route('admin.izin.index'), route('admin.izin.show', $izin),
-            route('admin.qr.index'), route('admin.tim'), route('admin.presensi'), route('notifikasi.index'), route('m.presensi.index')] as $url) {
+            route('admin.qr.index'), route('admin.tim'), route('admin.presensi'), route('notifikasi.index'), route('m.presensi.index'),
+            route('admin.dinas.index'), route('admin.dinas.create'), route('admin.hak-akses'), route('admin.rekap'), route('m.qr-dinas'),
+            route('admin.dinas.show', PengajuanDinas::query()->where('no_pengajuan', 'DNS-2610-0008')->firstOrFail()),
+            route('admin.dinas.show', PengajuanDinas::query()->where('no_pengajuan', 'DNS-2610-0007')->firstOrFail()),
+            route('admin.dinas.edit', PengajuanDinas::query()->where('no_pengajuan', 'DNS-2610-0010')->firstOrFail()),
+            route('admin.qr.index', ['qr' => QrDinas::query()->where('kode', 'DL-2610-0007')->value('id_qr')])] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -123,6 +148,8 @@ class HalamanTest extends TestCase
         $izin = PengajuanIzin::query()->where('no_pengajuan', 'SKT-2610-0004')->first();
 
         $this->get(route('m.beranda'))->assertOk()->assertSee('Presensi Face Scan')->assertSee('Pengajuan saya')->assertSee('Belum presensi');
+        $this->get(route('m.qr-dinas'))->assertOk()->assertSee('DL-2610-0007')->assertSee('Unduh QR')->assertSee('<svg', false);
+        $this->get(route('m.beranda'))->assertSee('QR dinas luar tersedia');
 
         foreach ([route('m.presensi.index'), route('m.presensi.scan', ['jenis' => 'masuk']), route('m.presensi.gagal'), route('m.qr.pindai'), route('m.qr.tidak-valid'),
             route('m.lembur.index'), route('m.lembur.index', ['status' => 'menunggu']), route('m.lembur.create'), route('m.lembur.dadakan'),

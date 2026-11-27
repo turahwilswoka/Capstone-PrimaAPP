@@ -25,6 +25,7 @@
             <p class="text-ink-2">Ringkasan {{ $periode === 'kemarin' ? 'hari kerja sebelumnya' : 'hari ini' }}, {{ Format::tanggalPanjang($tanggal) }}{{ $periode === 'kemarin' ? '' : ', per '.now()->format('H:i') }}.</p>
         </div>
         <form method="get" class="flex items-center gap-2">
+            <input type="hidden" name="bulan" value="{{ $bulanan['bulan']->format('Y-m') }}">
             <label for="periode" class="sr-only">Periode</label>
             <select id="periode" name="periode" class="kontrol !w-auto" onchange="this.form.requestSubmit()">
                 <option value="hari_ini" @selected($periode === 'hari_ini')>Periode: Hari ini</option>
@@ -83,6 +84,8 @@
         </section>
     </div>
 
+    @include('admin.dashboard-bulanan')
+
     <section class="kartu mt-4 p-5">
         <h2 class="mb-1 text-h3 !font-bold">Izin dan cuti</h2>
         <dl>
@@ -123,6 +126,9 @@
                 @else
                     <p class="mt-2 text-ink">Tidak ada pengajuan lembur yang menunggu keputusan {{ $tahapLabel }}.</p>
                 @endif
+                @if ($dinasPerhatian)
+                    <p class="mt-2 text-ink"><strong>{{ $dinasPerhatian }} pengajuan dinas luar</strong> {{ $hr ? 'menunggu keputusan HR' : 'dikembalikan HR untuk direvisi' }}. <a href="{{ route('admin.dinas.index', ['status' => $hr ? 'menunggu_hr' : 'dikembalikan']) }}" class="tautan">Buka dinas luar</a></p>
+                @endif
                 <x-ui.button :href="route('admin.lembur.index', ['status' => $tahapSaya->value])" class="mt-3">Buka antrean {{ $tahapSaya->label() }}</x-ui.button>
             </section>
 
@@ -132,7 +138,7 @@
                     <div class="flex gap-2.5 border-t border-line py-2.5 first-of-type:border-t-0">
                         <span class="mt-1.5 size-2 shrink-0 rounded-full bg-blue-accent" aria-hidden="true"></span>
                         <div>
-                            <p>{{ $r->pelaku?->nama ?? 'Sistem' }} {{ $judulAktivitas($r) }} {{ $r->lembur?->no_pengajuan ?? $r->izin?->no_pengajuan }}</p>
+                            <p>{{ $r->pelaku?->nama ?? 'Sistem' }} {{ $judulAktivitas($r) }} {{ $r->lembur?->no_pengajuan ?? $r->izin?->no_pengajuan ?? $r->dinas?->no_pengajuan }}</p>
                             <p class="text-label !font-normal text-ink-2">{{ Format::waktu($r->created_at) }}</p>
                         </div>
                     </div>

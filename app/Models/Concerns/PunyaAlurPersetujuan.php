@@ -2,11 +2,12 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\AksiKeputusan;
 use App\Models\Karyawan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Perilaku bersama pengajuan lembur dan izin agar satu mesin status dapat melayani keduanya. */
+/** Perilaku bersama pengajuan agar satu mesin status dapat melayani lembur, izin, dan dinas luar. */
 trait PunyaAlurPersetujuan
 {
     public function karyawan(): BelongsTo
@@ -32,5 +33,40 @@ trait PunyaAlurPersetujuan
     public function isDadakan(): bool
     {
         return (bool) ($this->is_dadakan ?? false);
+    }
+
+    public function idPemilik(): int
+    {
+        return (int) $this->id_karyawan;
+    }
+
+    public function pemilik(): Karyawan
+    {
+        return $this->karyawan;
+    }
+
+    public function muatRelasiAlur(): void
+    {
+        $this->loadMissing('karyawan.atasan');
+    }
+
+    public function tahapPengaju(Karyawan $aktor): string
+    {
+        return 'karyawan';
+    }
+
+    public function selaluKeHr(): bool
+    {
+        return false;
+    }
+
+    public function kalimatPengajuan(): string
+    {
+        return "{$this->karyawan->nama} mengajukan {$this->no_pengajuan}.";
+    }
+
+    public function penerimaTambahan(AksiKeputusan $aksi): array
+    {
+        return [];
     }
 }

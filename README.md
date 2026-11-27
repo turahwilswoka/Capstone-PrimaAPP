@@ -52,7 +52,27 @@ Kata sandi semua akun: `Password123!`. Masuk dengan NIK atau email.
 | Karyawan | Andi Pratama | `andi@primasurface.test` | `EMP-2026-001` |
 | Karyawan | Dewi Lestari | `dewi@primasurface.test` | `EMP-2026-014` |
 
-Koordinat lokasi kerja adalah placeholder. Untuk mencoba presensi, login sebagai HR, buka **Pengaturan**, lalu tekan **Gunakan lokasi saya sekarang** pada Area Produksi A. Andi sudah memiliki QR aktif hari ini (`DL-2610-0007`) yang tokennya tidak tersedia; cabut dulu lewat akun Budi sebelum membuat QR baru untuk periode yang sama.
+Koordinat lokasi kerja adalah placeholder. Untuk mencoba presensi, login sebagai HR, buka **Pengaturan**, lalu tekan **Gunakan lokasi saya sekarang** pada Area Produksi A.
+
+## Alur dinas luar (luar kota dan luar negeri)
+
+Presensi dinas luar harus diketahui perusahaan lebih dulu:
+
+1. **PIC mengajukan** dinas luar anggota timnya (menu *Pengajuan Dinas Luar*), sebelum berangkat.
+2. **HR menyetujui**, menolak, atau mengembalikan untuk revisi. Dinas luar untuk PIC diajukan HR sendiri dan langsung disetujui.
+3. Setelah disetujui, atasan langsung **menerbitkan QR** (menu *QR Dinas Luar*); karyawan diberi tahu.
+4. Karyawan **mengunduh QR** di halaman *QR Dinas Saya* (aplikasi mobile), lalu **mengunggah gambarnya** di halaman Pindai QR (kamera tetap tersedia) dan memverifikasi wajah.
+
+Coba cepat: login sebagai Andi (`andi@primasurface.test`), buka *QR Dinas Saya*, unduh QR `DL-2610-0007`, lalu unggah di *Presensi > Dinas luar? Unggah atau pindai QR*.
+
+## Akun dan hak akses
+
+- Akun **HR bersifat tunggal**: tidak dapat dibuat, diubah perannya, atau dinonaktifkan dari aplikasi.
+- Hanya HR yang mengelola akun (*Data Karyawan*): membuat akun Karyawan dan PIC, serta memindahkan anggota tim ke PIC baru, misalnya saat PIC sedang dinas luar.
+- Batasan fitur PIC, HR, dan Karyawan ada di halaman **Hak Akses** (menu admin). Isinya diuji otomatis terhadap rute sebenarnya.
+- Dashboard memuat visualisasi **presensi per bulan** dengan pemilih bulan dan tren 6 bulan.
+
+Data demo baru berisi dinas luar dengan semua status dan presensi 6 bulan. Pada database lama, jalankan `php artisan migrate` (data tetap) atau `php artisan migrate:fresh --seed` (data demo baru, **semua data terhapus**).
 
 ## Pratinjau di editor (ekstensi Mobile Preview)
 
@@ -84,6 +104,16 @@ Tes memakai SQLite in-memory dan tidak menyentuh database `prima_presence`.
 ```powershell
 curl -H "X-API-Key: <PAYROLL_API_KEY>" "http://localhost:8000/api/v1/rekap?bulan=2026-11"
 ```
+
+## Ekspor rekapitulasi (Excel)
+
+Tombol **Ekspor Excel** di halaman Rekapitulasi dan Laporan mengunduh berkas `.xlsx` untuk bulan yang dipilih (HR: semua karyawan, PIC: timnya). Isinya tiga sheet:
+
+- **Ringkasan**: enam kartu indikator, analisis singkat dalam kalimat, dan empat grafik (kehadiran per departemen, komposisi izin/sakit/cuti, jam lembur terbanyak, keterlambatan terbanyak).
+- **Rekap Karyawan**: tabel per karyawan dengan filter, panel beku, penanda keterlambatan, batang data, dan baris total berupa rumus.
+- **Analisis**: rekap per departemen, komposisi ketidakhadiran, serta peringkat lembur dan keterlambatan yang menjadi sumber grafik.
+
+Berkas disusun oleh `app/Services/RekapExcel.php` (PhpSpreadsheet). Total dan analisis berupa rumus Excel, jadi ikut berubah bila angkanya diedit. Ekspor CSV untuk lembur dan izin tetap ada di halaman masing-masing; data payroll tetap lewat API di atas.
 
 ## Struktur folder
 

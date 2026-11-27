@@ -56,6 +56,14 @@
             <x-ui.button :href="route('m.presensi.index')" ikon="focus" :besar="true" class="mt-3">Presensi Face Scan</x-ui.button>
         </section>
 
+        @if ($qrTersedia)
+            <a href="{{ route('m.qr-dinas') }}" class="kartu flex items-center gap-3 p-4">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-ctl bg-info-tint text-blue">@svg('lucide-qr-code', 'size-5')</span>
+                <span class="min-w-0 flex-1"><span class="block font-semibold text-ink">QR dinas luar tersedia</span><span class="block text-label !font-normal text-ink-2">Unduh QR, lalu unggah saat presensi dinas.</span></span>
+                @svg('lucide-chevron-right', 'size-5 shrink-0 text-ink-2')
+            </a>
+        @endif
+
         @if ($pengguna->isKaryawan())
             <div class="grid grid-cols-2 gap-3">
                 <a href="{{ route('m.lembur.index') }}" class="kartu flex flex-col gap-3 p-4">

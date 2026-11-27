@@ -7,13 +7,9 @@ use App\Models\QrDinas;
 
 class QrDinasPolicy
 {
-    public function buatUntuk(Karyawan $user, Karyawan $karyawan): bool
-    {
-        return $user->atasanDari($karyawan);
-    }
-
+    /** HR dapat melihat dan mencabut semua QR; PIC hanya QR yang ia terbitkan. */
     public function kelola(Karyawan $user, QrDinas $qr): bool
     {
-        return $user->isPic() && $qr->id_pembuat === $user->getKey();
+        return $user->isHr() || ($user->isPic() && $qr->id_pembuat === $user->getKey());
     }
 }

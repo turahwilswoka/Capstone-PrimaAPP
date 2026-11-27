@@ -7,7 +7,7 @@
             <h1 class="text-[28px] leading-9 font-bold">Rekapitulasi dan Laporan</h1>
             <p class="text-ink-2">Jam lembur dari SPL berstatus disetujui. Hari izin, sakit, dan cuti yang disetujui.</p>
         </div>
-        <x-ui.button varian="sekunder" ikon="download" :href="route('admin.rekap.ekspor', ['bulan' => $bulan])">Ekspor CSV</x-ui.button>
+        <x-ui.button varian="sekunder" ikon="download" :href="route('admin.rekap.ekspor', ['bulan' => $bulan])">Ekspor Excel</x-ui.button>
     </div>
 
     <form method="get" class="mb-4 w-[220px]">

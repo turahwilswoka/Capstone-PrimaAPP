@@ -8,7 +8,7 @@
 
         <div class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-4 text-center">
             <div id="pembaca-qr" class="w-full max-w-[300px] overflow-hidden rounded-card bg-black/20"></div>
-            <p class="text-h3 text-white">Arahkan kamera ke QR dari atasan</p>
+            <p class="text-h3 text-white">Unggah gambar QR atau arahkan kamera</p>
             <p class="lencana bg-blue/50 text-white" aria-live="polite">
                 @svg('lucide-info', 'size-4')
                 <span x-text="status === 'memeriksa' ? 'Memeriksa QR' : 'Mencari QR'"></span>
@@ -17,7 +17,11 @@
         </div>
 
         <div class="bg-surface p-4 text-ink">
-            <p class="mb-3 text-ink-2">QR dibuat oleh atasan (PIC) untuk perjalanan dinas Anda. Selama periode dinas, radius lokasi tidak dipakai.</p>
+            <p class="mb-3 text-ink-2">QR diterbitkan atasan setelah HR menyetujui dinas Anda. Unduh QR di <a href="{{ route('m.qr-dinas') }}" class="tautan">QR Dinas Saya</a>, lalu unggah gambarnya di sini, atau pindai langsung dengan kamera. Selama periode dinas, radius lokasi tidak dipakai.</p>
+            <label class="tombol tombol-primer tombol-besar mb-3 cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-accent">
+                @svg('lucide-upload', 'size-5 shrink-0') Unggah Gambar QR
+                <input type="file" accept="image/*" class="sr-only" @change="unggah($event)">
+            </label>
             <x-ui.button varian="sekunder" :href="route('m.presensi.index')" :besar="true">Batal</x-ui.button>
         </div>
     </div>

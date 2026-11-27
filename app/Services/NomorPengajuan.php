@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PengajuanDinas;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
 use App\Models\QrDinas;
@@ -14,6 +15,7 @@ class NomorPengajuan
         [$model, $kolom] = match ($prefiks) {
             'LMB' => [PengajuanLembur::class, 'no_pengajuan'],
             'IZN', 'SKT', 'CUT' => [PengajuanIzin::class, 'no_pengajuan'],
+            'DNS' => [PengajuanDinas::class, 'no_pengajuan'],
             'DL' => [QrDinas::class, 'kode'],
         };
 

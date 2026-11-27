@@ -1,4 +1,4 @@
-@props(['pengajuan', 'aksiUrl', 'ringkasan', 'konteks', 'jenisLabel'])
+@props(['pengajuan', 'aksiUrl', 'ringkasan', 'konteks', 'jenisLabel', 'tambahanSetuju' => null])
 @php
     $gagalAksi = old('aksi');
     $kolomGalat = $errors->has('catatan');
@@ -18,6 +18,7 @@
         @else
             Setelah disetujui, status pengajuan berubah menjadi Disetujui dan tercatat pada riwayat persetujuan.
         @endif
+        {{ $tambahanSetuju }}
     </p>
     <form method="post" action="{{ $aksiUrl }}" class="flex justify-end gap-2">
         @csrf

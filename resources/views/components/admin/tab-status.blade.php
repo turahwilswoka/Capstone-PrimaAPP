@@ -1,9 +1,9 @@
-@props(['jumlah', 'rute'])
+@props(['jumlah', 'rute', 'tanpaPic' => false])
 @php
     use App\Enums\StatusPengajuan as Status;
     $aktif = request('status');
     $tab = [null => ['Semua', $jumlah->sum()]];
-    foreach ([Status::MenungguHr, Status::MenungguPic, Status::Disetujui, Status::Ditolak, Status::Dikembalikan] as $s) {
+    foreach (collect([Status::MenungguHr, Status::MenungguPic, Status::Disetujui, Status::Ditolak, Status::Dikembalikan])->reject(fn ($s) => $tanpaPic && $s === Status::MenungguPic) as $s) {
         $tab[$s->value] = [$s->label(), $jumlah->get($s->value, 0)];
     }
 @endphp

@@ -2,10 +2,14 @@
 
 namespace Tests;
 
+use App\Enums\AksiKeputusan;
 use App\Models\Karyawan;
 use App\Models\LokasiKerja;
+use App\Models\PengajuanDinas;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
+use App\Services\AlurPersetujuan;
+use App\Services\DinasService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -98,6 +102,31 @@ abstract class TestCase extends BaseTestCase
             'alasan' => 'Demam tinggi.',
             'bukti' => [$this->bukti()],
         ], ...$timpa];
+    }
+
+    protected function dataDinas(array $timpa = []): array
+    {
+        return [...[
+            'id_karyawan' => $this->karyawan->getKey(),
+            'jenis_tujuan' => 'luar_kota',
+            'tujuan' => 'Surabaya',
+            'keperluan' => 'Kunjungan pelanggan',
+            'tgl_mulai' => '2026-10-22',
+            'tgl_selesai' => '2026-10-23',
+        ], ...$timpa];
+    }
+
+    /** Dinas luar yang sudah diajukan PIC (atau pengaju lain) dan disetujui HR, siap diberi QR. */
+    protected function dinasDisetujui(array $timpa = [], ?Karyawan $pengaju = null): PengajuanDinas
+    {
+        $dinas = app(DinasService::class)->ajukan($pengaju ?? $this->pic, $this->dataDinas($timpa));
+
+        // Dinas yang diajukan HR untuk PIC sudah langsung disetujui; selain itu HR yang memutus.
+        if ($dinas->status->value !== 'disetujui') {
+            app(AlurPersetujuan::class)->putuskan($dinas, $this->hr, AksiKeputusan::Setujui);
+        }
+
+        return $dinas->refresh();
     }
 
     protected function lemburTerkirim(?Karyawan $pemilik = null): PengajuanLembur

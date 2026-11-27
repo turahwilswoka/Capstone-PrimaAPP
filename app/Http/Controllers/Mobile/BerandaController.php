@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
 use App\Models\Presensi;
+use App\Models\QrDinas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -26,6 +27,8 @@ class BerandaController extends Controller
             'masuk' => $presensi->get('masuk'),
             'pulang' => $presensi->get('pulang'),
             'ringkas' => $this->ringkas($status),
+            'qrTersedia' => QrDinas::query()->where('id_karyawan', $id)->where('status', 'aktif')
+                ->whereNotNull('token_terenkripsi')->whereDate('berlaku_sampai', '>=', today()->toDateString())->count(),
         ]);
     }
 

@@ -203,7 +203,8 @@ export function unduhQrPng(elemenSvg, namaBerkas) {
         const konteks = kanvas.getContext('2d');
         konteks.fillStyle = '#fff';
         konteks.fillRect(0, 0, 960, 960);
-        konteks.drawImage(gambar, 0, 0, 960, 960);
+        // Tepi putih menjaga zona tenang QR agar dapat dibaca saat gambarnya diunggah kembali.
+        konteks.drawImage(gambar, 100, 100, 760, 760);
         URL.revokeObjectURL(url);
         const tautan = document.createElement('a');
         tautan.download = namaBerkas;

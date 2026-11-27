@@ -77,6 +77,15 @@ class Karyawan extends Authenticatable
         return $this->isPic() && $karyawan->id_atasan === $this->getKey();
     }
 
+    /**
+     * Pihak yang berwenang atas dinas luar karyawan ini: PIC atasan langsungnya, atau HR bila yang berangkat adalah PIC
+     * (PIC tidak punya atasan PIC, dan tidak boleh mengurus dinasnya sendiri).
+     */
+    public function penanggungDinasDari(self $karyawan): bool
+    {
+        return $this->aktif && $karyawan->aktif && ($this->atasanDari($karyawan) || ($this->isHr() && $karyawan->isPic()));
+    }
+
     public function inisial(): string
     {
         return Str::of($this->nama)->explode(' ')->take(2)

@@ -65,6 +65,10 @@
             <span x-text="(jenis === 'masuk' ? 'Presensi masuk' : 'Presensi pulang') + ' hari ini sudah tercatat pukul ' + sudahTercatat + '.'"></span>
         </x-ui.alert>
 
+        <x-ui.alert ikon="qr-code">
+            <strong>Dinas luar kota atau luar negeri?</strong> Presensi memakai QR yang diterbitkan atasan setelah HR menyetujui dinas Anda, bukan radius lokasi. Unduh QR di QR Dinas Saya, lalu unggah di sini. Verifikasi wajah tetap dilakukan.
+        </x-ui.alert>
+
         <section class="rounded-card bg-info-tint p-4">
             <h2 class="mb-2 text-h3 !text-info-ink">Sebelum memindai</h2>
             <ol class="space-y-2">
@@ -79,7 +83,8 @@
 
         <div class="mt-auto space-y-3">
             <x-ui.button ikon="focus" :besar="true" ::disabled="!bisaMulai" @click="mulai()">Mulai Face Scan</x-ui.button>
-            <x-ui.button varian="sekunder" ikon="qr-code" :besar="true" ::disabled="!!sudahTercatat" @click="pindaiQr()">Dinas luar? Pindai QR</x-ui.button>
+            <x-ui.button varian="sekunder" ikon="qr-code" :besar="true" ::disabled="!!sudahTercatat" @click="pindaiQr()">Dinas luar? Unggah atau pindai QR</x-ui.button>
+            <a href="{{ route('m.qr-dinas') }}" class="tautan flex min-h-11 items-center justify-center gap-2">@svg('lucide-download', 'size-5') QR Dinas Saya</a>
         </div>
     </div>
 </x-layout.mobile>

@@ -78,12 +78,10 @@ class AuditTest extends TestCase
         $this->assertSame(Status::MenungguHr, $this->izinTerkirim()->status);
     }
 
-    public function test_qr_dengan_periode_lewat_ditolak(): void
+    public function test_dinas_dengan_tanggal_berangkat_yang_sudah_lewat_ditolak(): void
     {
-        $this->actingAs($this->pic)->post(route('admin.qr.store'), [
-            'id_karyawan' => $this->karyawan->getKey(), 'jenis_tujuan' => 'luar_kota', 'tujuan' => 'Surabaya',
-            'keperluan' => 'Kunjungan', 'berlaku_mulai' => '2026-10-19', 'berlaku_sampai' => '2026-10-21',
-        ])->assertSessionHasErrors('berlaku_sampai');
+        $this->actingAs($this->pic)->post(route('admin.dinas.store'), $this->dataDinas(['tgl_mulai' => '2026-10-19', 'tgl_selesai' => '2026-10-21']))
+            ->assertSessionHasErrors('tgl_mulai');
     }
 
     public function test_bukti_bernama_non_ascii_dapat_diunduh(): void

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Rekap;
-use App\Support\Csv;
+use App\Services\RekapExcel;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -18,17 +18,19 @@ class RekapController extends Controller
         return view('admin.rekap', ['bulan' => $bulan, 'baris' => $rekap->bulan($bulan, $request->user())]);
     }
 
-    public function ekspor(Request $request, Rekap $rekap): StreamedResponse
+    public function ekspor(Request $request, Rekap $rekap, RekapExcel $excel): StreamedResponse
     {
         $bulan = $this->bulan($request);
+        $buku = $excel->buat($bulan, $rekap->bulan($bulan, $request->user()), $request->user());
 
-        return Csv::unduh("rekap-{$bulan}.csv",
-            ['NIK', 'Nama', 'Departemen', 'Hari Hadir', 'Hari Terlambat', 'Jam Lembur', 'Hari Izin', 'Hari Sakit', 'Hari Cuti'],
-            $rekap->bulan($bulan, $request->user())->map(fn (array $b) => array_values($b)));
+        return response()->streamDownload(function () use ($excel, $buku) {
+            $excel->tulis($buku, 'php://output');
+            $buku->disconnectWorksheets();
+        }, "rekap-{$bulan}.xlsx", ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     private function bulan(Request $request): string
     {
-        return preg_match('/^\d{4}-\d{2}$/', (string) $request->query('bulan')) ? $request->query('bulan') : now()->format('Y-m');
+        return preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('bulan')) ? $request->query('bulan') : now()->format('Y-m');
     }
 }

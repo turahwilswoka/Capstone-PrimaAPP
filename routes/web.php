@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DinasController;
+use App\Http\Controllers\Admin\HakAksesController;
 use App\Http\Controllers\Admin\IzinAdminController;
 use App\Http\Controllers\Admin\KaryawanController;
 use App\Http\Controllers\Admin\LemburAdminController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Mobile\IzinController;
 use App\Http\Controllers\Mobile\LemburController;
 use App\Http\Controllers\Mobile\PresensiController;
 use App\Http\Controllers\Mobile\ProfilController;
+use App\Http\Controllers\Mobile\QrDinasSayaController;
 use App\Http\Controllers\Mobile\QrPindaiController;
 use App\Http\Controllers\Mobile\RiwayatController;
 use App\Http\Controllers\NotifikasiController;
@@ -62,6 +65,7 @@ Route::middleware(['auth', 'peran'])->group(function () {
             Route::get('tidak-valid', 'tidakValid')->name('tidak-valid');
         });
 
+        Route::get('qr-dinas', QrDinasSayaController::class)->name('qr-dinas');
         Route::get('riwayat', RiwayatController::class)->name('riwayat');
         Route::get('profil', [ProfilController::class, 'show'])->name('profil');
         Route::put('profil/sandi', [ProfilController::class, 'sandi'])->name('profil.sandi');
@@ -98,6 +102,7 @@ Route::middleware(['auth', 'peran'])->group(function () {
         Route::get('presensi', PresensiAdminController::class)->name('presensi');
         Route::get('rekap', [RekapController::class, 'index'])->name('rekap');
         Route::get('rekap/ekspor', [RekapController::class, 'ekspor'])->name('rekap.ekspor');
+        Route::get('hak-akses', HakAksesController::class)->name('hak-akses');
 
         Route::controller(LemburAdminController::class)->prefix('lembur')->name('lembur.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -113,15 +118,27 @@ Route::middleware(['auth', 'peran'])->group(function () {
             Route::post('{izin}/putuskan', 'putuskan')->name('putuskan');
         });
 
+        // Dinas luar: PIC mengajukan untuk timnya, HR memutus dan mengajukan untuk PIC.
+        Route::controller(DinasController::class)->prefix('dinas')->name('dinas.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('baru', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('{dinas}', 'show')->name('show');
+            Route::get('{dinas}/ubah', 'edit')->name('edit');
+            Route::put('{dinas}', 'update')->name('update');
+            Route::post('{dinas}/putuskan', 'putuskan')->name('putuskan');
+        });
+
+        // QR diterbitkan dari dinas yang sudah disetujui; PIC mengelola QR miliknya, HR melihat dan mencabut semua.
+        Route::controller(QrDinasController::class)->prefix('qr')->name('qr.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('{qr}/kirim', 'kirim')->name('kirim');
+            Route::post('{qr}/cabut', 'cabut')->name('cabut');
+        });
+
         Route::middleware('peran:pic')->group(function () {
             Route::get('tim', TimController::class)->name('tim');
-
-            Route::controller(QrDinasController::class)->prefix('qr')->name('qr.')->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::post('/', 'store')->name('store');
-                Route::post('{qr}/kirim', 'kirim')->name('kirim');
-                Route::post('{qr}/cabut', 'cabut')->name('cabut');
-            });
         });
 
         Route::middleware('peran:hr')->group(function () {

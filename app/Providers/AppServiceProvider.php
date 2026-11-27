@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\PengajuanDinas;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanLembur;
 use App\Models\Presensi;
 use App\Models\QrDinas;
+use App\Policies\DinasPolicy;
 use App\Policies\PengajuanPolicy;
 use App\Policies\PresensiPolicy;
 use App\Policies\QrDinasPolicy;
@@ -34,8 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(PengajuanLembur::class, PengajuanPolicy::class);
         Gate::policy(PengajuanIzin::class, PengajuanPolicy::class);
+        Gate::policy(PengajuanDinas::class, DinasPolicy::class);
         Gate::policy(Presensi::class, PresensiPolicy::class);
         Gate::policy(QrDinas::class, QrDinasPolicy::class);
-        Gate::define('buat-qr-untuk', [QrDinasPolicy::class, 'buatUntuk']);
     }
 }

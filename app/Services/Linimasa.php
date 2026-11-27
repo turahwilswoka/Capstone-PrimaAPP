@@ -5,9 +5,8 @@ namespace App\Services;
 use App\Enums\Keputusan;
 use App\Enums\Peran;
 use App\Enums\StatusPengajuan as Status;
+use App\Models\Contracts\Pengajuan;
 use App\Models\Karyawan;
-use App\Models\PengajuanIzin;
-use App\Models\PengajuanLembur;
 use App\Models\RiwayatPersetujuan;
 use App\Support\Format;
 
@@ -15,7 +14,7 @@ use App\Support\Format;
 class Linimasa
 {
     /** @return list<array{judul: string, sub: ?string, catatan: ?string, keadaan: string}> */
-    public function untuk(PengajuanLembur|PengajuanIzin $p): array
+    public function untuk(Pengajuan $p): array
     {
         $langkah = $p->riwayat->map(fn (RiwayatPersetujuan $r) => [
             'judul' => $this->judul($r),
@@ -46,7 +45,7 @@ class Linimasa
         };
     }
 
-    private function langkahMenunggu(PengajuanLembur|PengajuanIzin $p): ?array
+    private function langkahMenunggu(Pengajuan $p): ?array
     {
         return match ($p->status) {
             Status::MenungguPic => [
