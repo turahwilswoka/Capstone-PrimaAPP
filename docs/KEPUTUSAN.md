@@ -65,3 +65,11 @@ Satu baris per keputusan. Pedoman: opsi paling sederhana yang konsisten dengan a
 - Grafik yang datanya kosong diganti keterangan singkat agar tidak ada grafik hampa.
 - Semua teks ditulis sebagai string, sehingga nama berawalan `=` tidak pernah dibaca sebagai rumus (pengganti perlindungan CSV).
 - Parameter `bulan` ekspor kini ditolak bila bukan 01–12 dan kembali ke bulan berjalan.
+
+## Hasil audit menyeluruh (16 Desember 2026)
+
+- Middleware `peran` dijalankan sebelum pengikatan model rute, sehingga peran yang tidak berhak mendapat 403 untuk semua ID; sebelumnya ID yang tidak ada memberi 404 dan ID yang ada memberi 403, sehingga keberadaan data dapat ditebak.
+- Pembacaan QR dari gambar memakai instance pemindai terpisah dari kamera. Satu instance untuk keduanya membuat unggahan yang benar setelah gambar salah ikut gagal ("ongoing camera scan").
+- Gambar QR diperkecil (480, 360, 640, 240 px, lalu ukuran asli) sebelum dibaca. Pembaca ZXing pada ukuran asli (modul sekitar 24 px) gagal pada 3 dari 60 QR valid; dengan pengecilan 60 dari 60 terbaca dengan isi benar.
+- Pembaruan dependensi dalam batas versi (Laravel 12.77, Symfony 7.4.26, Guzzle, Carbon, PhpSpreadsheet 5.13) menutup 47 advisori keamanan; paket npm (`ws`, `engine.io`) diperbarui sehingga `npm audit` bersih.
+- Tombol ekspor pada halaman Lembur dan Izin berlabel "Ekspor CSV" agar tidak tertukar dengan "Ekspor Excel" pada Rekapitulasi.

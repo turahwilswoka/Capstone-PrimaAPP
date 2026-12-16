@@ -8,6 +8,7 @@
 
         <div class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-4 text-center">
             <div id="pembaca-qr" class="w-full max-w-[300px] overflow-hidden rounded-card bg-black/20"></div>
+            <div id="pembaca-berkas" class="hidden" aria-hidden="true"></div>
             <p class="text-h3 text-white">Unggah gambar QR atau arahkan kamera</p>
             <p class="lencana bg-blue/50 text-white" aria-live="polite">
                 @svg('lucide-info', 'size-4')

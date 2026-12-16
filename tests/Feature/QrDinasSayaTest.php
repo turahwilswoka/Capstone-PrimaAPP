@@ -120,4 +120,11 @@ class QrDinasSayaTest extends TestCase
         $this->get(route('m.qr.pindai'))->assertOk()
             ->assertSee('Unggah Gambar QR')->assertSee('type="file"', false)->assertSee('accept="image/*"', false);
     }
+
+    public function test_pembacaan_berkas_memakai_elemen_terpisah_dari_kamera(): void
+    {
+        // Regresi: satu instance pemindai untuk kamera dan berkas membuat unggahan benar setelah gambar salah ikut gagal.
+        $this->actingAs($this->karyawan)->get(route('m.qr.pindai'))->assertOk()
+            ->assertSee('id="pembaca-qr"', false)->assertSee('id="pembaca-berkas"', false);
+    }
 }

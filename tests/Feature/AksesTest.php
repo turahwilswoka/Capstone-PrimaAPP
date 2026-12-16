@@ -157,6 +157,24 @@ class AksesTest extends TestCase
         }
     }
 
+    public function test_peran_tidak_berhak_mendapat_403_untuk_id_yang_ada_maupun_tidak_ada(): void
+    {
+        $lembur = $this->lemburTerkirim();
+
+        // Karyawan pada halaman admin dan PIC pada halaman karyawan: ID ada atau tidak, jawabannya sama (bukan 404).
+        $this->actingAs($this->karyawan);
+        $this->get('/admin/lembur/'.$lembur->getKey())->assertForbidden();
+        $this->get('/admin/lembur/99999')->assertForbidden();
+        $this->get('/admin/dinas/99999')->assertForbidden();
+
+        $this->actingAs($this->pic);
+        $this->get('/m/pengajuan/lembur/'.$lembur->getKey())->assertForbidden();
+        $this->get('/m/pengajuan/lembur/99999')->assertForbidden();
+
+        // Peran yang berhak tetap mendapat 404 untuk ID yang memang tidak ada.
+        $this->actingAs($this->hr)->get('/admin/lembur/99999')->assertNotFound();
+    }
+
     public function test_pic_dan_hr_tidak_dapat_mengajukan_tetapi_dapat_presensi(): void
     {
         foreach ([$this->pic, $this->hr] as $pengguna) {

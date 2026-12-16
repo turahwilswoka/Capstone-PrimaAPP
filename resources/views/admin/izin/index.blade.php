@@ -13,7 +13,7 @@
             <h1 class="text-[28px] leading-9 font-bold">{{ $judul }}</h1>
             <p class="text-ink-2">Tinjau alasan dan bukti, lalu putuskan.</p>
         </div>
-        <x-ui.button varian="sekunder" ikon="download" :href="route('admin.izin.ekspor', request()->query())">Ekspor</x-ui.button>
+        <x-ui.button varian="sekunder" ikon="download" :href="route('admin.izin.ekspor', request()->query())">Ekspor CSV</x-ui.button>
     </div>
 
     <x-admin.tab-status :jumlah="$jumlah" rute="admin.izin.index" />
